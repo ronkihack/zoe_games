@@ -1,0 +1,106 @@
+// "The lion's burger": she hears an order, adds the toppings and closes the burger with the top bun.
+const Burger = (() => {
+  const { $, wait, shuffle, pose, remind, calm } = Stage;
+  let cur = null;
+
+  // How many toppings each burger has, by how often she has played.
+  const plan = games => games < 3 ? [2, 2, 3, 3] : [2, 3, 3, 3];
+  function orders(games) {
+    let last = '';
+    return plan(games).map(n => {
+      let ids;
+      do ids = shuffle(TOPPINGS).slice(0, n).map(t => t.id); while (BURGER.order(ids) === last);
+      last = BURGER.order(ids);
+      return ids;
+    });
+  }
+  // What is wrong with a burger: toppings nobody asked for, and forgotten ones.
+  const judge = (want, on) => ({ extra: TOPPINGS.filter(t => on.includes(t.id) && !want.includes(t.id)), missing: TOPPINGS.filter(t => want.includes(t.id) && !on.includes(t.id)) });
+
+  const request = () => say(BURGER.order(cur.want));
+  function ask() { if (!cur || cur.busy) return; remind(request); request(); }
+
+  function addLayer(id) {
+    const d = document.createElement('div');
+    d.className = 'layer'; d.dataset.id = id; d.innerHTML = layer(id); d.style.zIndex = $('burger').children.length;
+    $('burger').prepend(d);
+    return d;
+  }
+  const item = id => $('tray').querySelector(`[data-id=${id}]`);
+
+  function setTable() {
+    cur.on = []; cur.busy = false;
+    $('burger').className = ''; $('burger').style.transform = ''; $('burger').innerHTML = '';
+    addLayer('bottom'); addLayer('patty');
+    $('tray').className = 'kitchen'; $('tray').innerHTML = '';
+    for (const t of [...cur.shelf, { id: 'bun' }]) {
+      const e = document.createElement('div'), bun = t.id === 'bun';
+      e.className = 'food' + (bun ? ' bun' : ''); e.dataset.id = t.id; e.innerHTML = `<div class="art">${food(t.art || t.id)}</div>`;
+      Stage.draggable(e, {
+        can: () => cur && !cur.busy && !e.classList.contains('used'),
+        drop: () => bun ? close(e) : add(t, e),
+        tap: () => { remind(request); say(bun ? BURGER.bun : t.he + '!'); },
+      });
+      $('tray').append(e);
+    }
+  }
+  function add(t, e) {
+    e.style.transform = ''; e.classList.add('used');
+    cur.on.push(t.id); fx.pick(); remind(request);
+    say(t.he + '!');
+    const d = addLayer(t.id);
+    onTap(d, () => { // changed her mind: a tap takes it off again
+      if (!cur || cur.busy || !d.isConnected) return;
+      d.remove(); e.classList.remove('used'); cur.on = cur.on.filter(x => x !== t.id); fx.pick();
+    });
+  }
+
+  async function close(e) {
+    const c = cur, gone = () => c !== cur;
+    c.busy = true; calm(); hush();
+    e.style.transform = ''; e.classList.add('used'); fx.pick(); addLayer('top');
+    await wait(550); if (gone()) return;
+    const { extra, missing } = judge(c.want, c.on);
+    if (!extra.length && !missing.length) return serve(c);
+    fx.no(); pose('no', 700);
+    await say(BURGER.oops); if (gone()) return;
+    // One thing at a time, shaking whatever is being talked about.
+    for (const [list, words, find, cls] of [[extra, BURGER.extra, t => $('burger').querySelector(`[data-id=${t.id}]`), 'wrong'], [missing, BURGER.missing, t => item(t.id), 'missed']])
+      for (const t of list) {
+        const x = find(t); x.classList.add(cls);
+        await say(words(t)); if (gone()) return;
+        x.classList.remove(cls);
+      }
+    $('burger').classList.add('tumble');
+    await say(BURGER.again); if (gone()) return;
+    setTable(); ask();
+  }
+  async function serve(c) {
+    $('animal').classList.add('gape');
+    Stage.toMouth($('burger'), .1);
+    await wait(450); if (c !== cur) return;
+    $('animal').classList.remove('gape'); fx.munch(); pose('chew', 750);
+    await wait(700); if (c !== cur) return;
+    fx.win(); pose('happy'); Stage.heart(c.i);
+    await say(BURGER.yes, THANKS[Math.random() * THANKS.length | 0]);
+    if (c !== cur) return;
+    pose(); c.done();
+  }
+
+  async function start(invite) {
+    const games = store.get('games-burger', 0), list = orders(games), shelf = shuffle(TOPPINGS);
+    cur = null;
+    const my = await Stage.begin('lion', list.length, invite, ask);
+    if (!Stage.alive(my)) return;
+    if (invite) { await say(BURGER.howTo); if (!Stage.alive(my)) return; }
+    $('bubble').className = ''; $('bubble').innerHTML = ICON.sound;
+    for (const [i, want] of list.entries()) {
+      await new Promise(done => { cur = { want, i, shelf, done }; setTable(); ask(); });
+      if (!Stage.alive(my)) return;
+    }
+    store.set('games-burger', games + 1);
+    cur = null;
+    Stage.finish();
+  }
+  return { start, stop() { cur = null; }, judge, orders, get want() { return cur?.want; } };
+})();

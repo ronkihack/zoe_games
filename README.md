@@ -1,1 +1,33 @@
 # zoe_games
+
+Hebrew learning games for a toddler, made for iPad and iPhone. Everything is spoken aloud in Hebrew, so no reading is needed.
+
+| Game | Practises |
+|---|---|
+| Feed the bear | Food words |
+| Feed the bunny | Colours |
+| Feed the monkey | Counting to 10: pick the plate with the right amount |
+| The lion's burger | Listening: build the burger that was ordered |
+
+## Run it
+
+Plain HTML, CSS and JavaScript, with no build step. Open `index.html`, or serve the folder:
+
+```bash
+python3 -m http.server
+```
+
+## Files
+
+- `js/words.js`: the vocabulary, the sentences and the child's name
+- `js/art.js`: every picture, drawn as SVG
+- `js/sound.js`: the voice and the sound effects
+- `js/stage.js`: what the animal games share (dragging, reminders, finish screen)
+- `js/feed.js`, `js/burger.js`: the games
+- `js/app.js`: the dashboard and the parent settings
+- `audio/jessica.js`: the recorded sentences
+- `tools/voice.py`: records sentences that are new in `words.js`
+
+## Voice
+
+The recordings were made with [ElevenLabs](https://elevenlabs.io) on a free plan, for personal, non-commercial use.
