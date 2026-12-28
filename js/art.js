@@ -60,6 +60,9 @@ const FOOD_ART = {
   burger: () => { let y = 88; return ['bottom', 'patty', 'cheese', 'tomato', 'lettuce', 'top'].map(k => { const h = LAYER[k][0] * .4; y -= h - 1.5; return `<svg x="2" y="${y}" width="96" height="${h}" viewBox="0 0 240 ${LAYER[k][0]}">${LAYER[k][1]()}</svg>`; }).join(''); },
   popsicle: (c, s) => '<rect x="44" y="70" width="12" height="27" rx="6" fill="#e2b878"/>' + form('M24 34C24 14 36 4 50 4C64 4 76 14 76 34V70C76 75 73 78 68 78H32C27 78 24 75 24 70Z', c, s)
     + line('M41 27V62M59 27V62', s, 5) + shine(33, 24, 8, 4),
+  juice: (c, s) => line('M58 40L66 6L80 3', '#ff7fa8', 6) + form('M20 22H80L73 90Q72 95 67 95H33Q28 95 27 90Z', '#f4fbff', '#c9dfeb', -4, -2) + form('M25 36H75L69.5 86Q69 90 65 90H35Q31 90 30.5 86Z', c, s, -5, -2) + `<path d="M34 44L37 80" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>`,
+  cupcake: (c, s) => form('M20 56H80L72 91Q71 95 67 95H33Q29 95 28 91Z', '#f3c98b', '#d39b55', -4, 0) + line('M36 62L39 90M50 62V90M64 62L61 90', '#d39b55', 3)
+    + form('M22 62C8 60 10 44 22 43C20 30 34 26 38 28C40 14 60 10 64 25C76 24 82 34 78 43C92 45 90 61 78 62Z', c, s, -5, -5) + el(51, 13, 7, 7, '#fff') + shine(36, 38),
   pepper: (c, s) => form('M50 28C40 18 14 20 14 46C14 72 26 92 38 89C44 87 46 91 50 91C54 91 56 87 62 89C74 92 86 72 86 46C86 20 60 18 50 28Z', c, s)
     + line('M40 34C34 50 36 68 42 78M60 34C66 50 64 68 58 78', s, 3) + form('M34 28C40 22 60 22 66 28C60 35 56 31 50 36C44 31 40 35 34 28Z', LEAF, LEAF2, -3, -2) + line('M50 26C49 18 52 12 58 9', LEAF2, 7) + shine(26, 42),
 };

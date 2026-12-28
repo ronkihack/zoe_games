@@ -53,7 +53,8 @@ const Feed = (() => {
       cur = { ...r, busy: false, done };
       const items = shuffle([r.target, ...shuffle(r.others).slice(0, choices - 1)]);
       $('tray').innerHTML = '';
-      $('tray').className = r.n ? 'plates' : '';
+      $('tray').className = r.n ? 'plates' : 'choices';
+      $('tray').style.setProperty('--cols', items.length > 4 ? 3 : 2);
       items.forEach((item, k) => {
         const e = document.createElement('div');
         e.className = 'food'; e.innerHTML = `<div class="art">${item.art}</div>`; e.item = item; e.style.animationDelay = k * 90 + 'ms';
@@ -101,13 +102,14 @@ const Feed = (() => {
     pose(); c.done();
   }
 
+  // Four or five foods to choose from in the first games, five or six later.
   async function start(mode, animalId, invite) {
     const games = store.get('games-' + mode, 0), rounds = MODES[mode]();
     cur = null;
     const my = await Stage.begin(animalId, rounds.length, invite, ask);
     if (!Stage.alive(my)) return;
     for (const [i, r] of rounds.entries()) {
-      await round({ ...r, i }, i, mode === 'numbers' ? 3 : i < 2 && games < 3 ? 2 : games < 6 ? 3 : 4);
+      await round({ ...r, i }, i, mode === 'numbers' ? 3 : (games < 3 ? 4 : 5) + (i > 2));
       if (!Stage.alive(my)) return;
     }
     store.set('games-' + mode, games + 1);

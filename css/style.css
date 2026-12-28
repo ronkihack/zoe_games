@@ -79,11 +79,13 @@ h1{margin:0;font-size:clamp(32px,6vmin,52px);line-height:1.05}
 @keyframes wrong{25%{transform:translateX(-10px) rotate(-3deg)}75%{transform:translateX(10px) rotate(3deg)}}
 .food.missed::before{background:#ffe26b}
 #burger.tumble .layer{transition:transform .5s ease-in,opacity .5s;transform:translate(60vw,20vh) rotate(80deg);opacity:0}
+@media(orientation:portrait){#tray.choices{height:42%;display:grid;grid-template-columns:repeat(var(--cols),min(76vw/var(--cols),16vh));justify-content:center;align-content:center;gap:14px 5vw}}
 #tray.kitchen{gap:clamp(6px,1.4vw,20px)}
 .kitchen .food{flex:0 1 min(20vh,12.5vw)}
 .kitchen .used{visibility:hidden}
 .kitchen .bun::before{background:#9ed8ff}
-@media(orientation:portrait){#tray.kitchen{height:42%;flex-wrap:wrap;align-content:center;gap:12px 2.5vw}.kitchen .food{flex-basis:min(20.5vw,16vh)}}
+@media(orientation:portrait){@media(orientation:portrait){#tray.choices{height:42%;display:grid;grid-template-columns:repeat(var(--cols),min(76vw/var(--cols),16vh));justify-content:center;align-content:center;gap:14px 5vw}}
+#tray.kitchen{height:42%;flex-wrap:wrap;align-content:center;gap:12px 2.5vw}.kitchen .food{flex-basis:min(20.5vw,16vh)}}
 #stage.over #animal{bottom:22%}
 #finish{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:28px;padding-bottom:5vh}
 #again-art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
