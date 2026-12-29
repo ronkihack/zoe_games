@@ -7,13 +7,15 @@
 
 Needs node, curl and ffmpeg. Never save the key in this repository.
 """
-import base64, json, os, re, subprocess, sys, tempfile
+import base64, json, os, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'audio/jessica.js'
 JESSICA = 'cgSgspJ2msm6clMCkdW9'
 HEAD = '// The voice "Jessica" (made with ElevenLabs): sentence -> MP3 in base64\nwindow.VOICE = '
+# Words that are misread without vowel signs: batzal, arye
+SPOKEN = {'בצל': 'בָּצָל', 'לאריה': 'לְאַרְיֵה', 'אריה': 'אַרְיֵה'}
 # Loudness evened out, silence trimmed at both ends
 CLEAN = ('silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,'
          'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,loudnorm=I=-17:TP=-1.5')
@@ -21,7 +23,8 @@ CLEAN = ('silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03
 
 def record(text):
     spoken = text if text[-1] in '!?.' else text + '.'
-    spoken = re.sub('בצל', 'בָּצָל', spoken)  # vowel signs, so it is read "batzal"
+    for word, vowels in SPOKEN.items():
+        spoken = spoken.replace(word, vowels)
     body = json.dumps({'text': spoken, 'model_id': 'eleven_v4', 'language_code': 'he'})
     with tempfile.TemporaryDirectory() as d:
         raw, mp3, head = Path(d, 'raw'), Path(d, 'out.mp3'), Path(d, 'headers')
