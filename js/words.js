@@ -18,12 +18,12 @@ const FOODS = [
 // Colour adjectives are masculine in Hebrew, so every coloured food must be masculine too.
 // Each needs at least four colours, because the game offers four to six choices.
 const COLORS = {
-  red: { he: 'אדום', hex: ['#f0433a', '#c22a2f'] },
-  yellow: { he: 'צהוב', hex: ['#ffd02e', '#eda90f'] },
-  green: { he: 'ירוק', hex: ['#5fbf45', '#3d9434'] },
-  blue: { he: 'כחול', hex: ['#3a86e8', '#2361b8'] },
-  orange: { he: 'כתום', hex: ['#ff8f2a', '#dd6a12'] },
-  purple: { he: 'סגול', hex: ['#9a5bd6', '#7439ab'] },
+  red: { he: 'אדום' },
+  yellow: { he: 'צהוב' },
+  green: { he: 'ירוק' },
+  blue: { he: 'כחול' },
+  orange: { he: 'כתום' },
+  purple: { he: 'סגול' },
 };
 const COLORED = [
   { id: 'popsicle', he: 'ארטיק', colors: ['red', 'yellow', 'blue', 'green', 'orange', 'purple'] },

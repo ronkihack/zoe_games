@@ -83,7 +83,7 @@ const Stage = (() => {
     calm();
     $('tray').hidden = true; $('bubble').hidden = true; $('burger').innerHTML = ''; $('stage').classList.add('over');
     $('finish').hidden = false; pose('happy'); fx.win();
-    const c = ['#f0433a', '#ffd02e', '#5fbf45', '#3a86e8', '#ff8fb8'];
+    const c = ['#cd4b41', '#f0c548', '#7fa653', '#5b90c4', '#e9b3a4'];
     $('again-art').innerHTML = Array.from({ length: 44 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${c[i % 5]};animation-delay:${Math.random() * 1.8}s;animation-duration:${2.4 + Math.random() * 2}s"></i>`).join('');
     say(`כל הכבוד, ${CHILD}! הבטן שלי מלאה! תודה!`);
   }

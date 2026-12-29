@@ -20,7 +20,8 @@ python3 -m http.server
 ## Files
 
 - `js/words.js`: the vocabulary, the sentences and the child's name
-- `js/art.js`: every picture, drawn as SVG
+- `art/`: every picture, painted by `tools/paint.js` (needs Node and Playwright)
+- `js/art.js`: puts the pictures on the page and draws what moves, the eyes and mouths
 - `js/sound.js`: the voice and the sound effects
 - `js/stage.js`: what the animal games share (dragging, reminders, finish screen)
 - `js/feed.js`, `js/burger.js`: the games
