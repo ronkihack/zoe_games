@@ -81,8 +81,8 @@ const Burger = (() => {
     await wait(450); if (c !== cur) return;
     $('animal').classList.remove('gape'); fx.munch(); pose('chew', 750);
     await wait(700); if (c !== cur) return;
-    fx.win(); pose('happy'); Stage.heart(c.i);
-    await say(BURGER.yes, THANKS[Math.random() * THANKS.length | 0]);
+    Stage.day(c.i + 1, c.rounds);
+    await say(BURGER.yes, THANKS);
     if (c !== cur) return;
     pose(); c.done();
   }
@@ -95,7 +95,7 @@ const Burger = (() => {
     if (invite) { await say(BURGER.howTo); if (!Stage.alive(my)) return; }
     $('bubble').innerHTML = ICON.sound; $('bubble').hidden = false;
     for (const [i, want] of list.entries()) {
-      await new Promise(done => { cur = { want, i, shelf, done }; setTable(); ask(); });
+      await new Promise(done => { cur = { want, i, rounds: list.length, shelf, done }; setTable(); if (i === list.length - 1) say(LAST, BURGER.order(want)); else ask(); });
       if (!Stage.alive(my)) return;
     }
     store.set('games-burger', games + 1);

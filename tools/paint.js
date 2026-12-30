@@ -92,11 +92,11 @@ const FOOD = {
 };
 
 /* ---------- places, 1200 x 800 ---------- */
-const PLACE = { meadow: ['#f3cdb0', '#fbeed6', '#d5cf9f', '#b9bd8b', '#a9b083'], blossom: ['#e9b7ad', '#fbe9d6', '#d9d3a6', '#bcc292', '#b4b98f'], jungle: ['#a9c9ba', '#f4efd4', '#dcd09a', '#a9b983', '#8fa97c'], savanna: ['#a9c6d0', '#f9ebcd', '#e8cb8d', '#c5bf84', '#a3ad78'] };
-const scene = ([sky1, sky2, h1, h2, green]) => {
+const PLACE = { meadow: ['#d5cf9f', '#b9bd8b', '#a9b083'], blossom: ['#d9d3a6', '#bcc292', '#b4b98f'], jungle: ['#dcd09a', '#a9b983', '#8fa97c'], savanna: ['#e8cb8d', '#c5bf84', '#a3ad78'] };
+// The sky itself is a gradient in js/art.js and the sun a picture of its own, so that it can set behind the hills.
+const scene = ([h1, h2, green]) => {
   const tree = (x, y, z) => G(`translate(${x} ${y}) scale(${z})`, '<path d="M-8 0Q-3 -50 -6 -100H8Q5 -50 12 0Z" fill="#9b7459"/>' + s(bl(0, -140, 66, 76, .62), green, [0, -140, 66, 76]));
-  return `<linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky1}"/><stop offset=".65" stop-color="${sky2}"/></linearGradient><rect width="1200" height="800" fill="url(#sky)"/>` + wrap(
-    dot(235, 190, 78, 78, '#fbe3ae') + `<g fill="#fdf3e3" opacity=".8"><path d="${bl(1010, 300, 110, 18, .7)}"/><path d="${bl(1035, 282, 60, 24, .6)}"/><path d="${bl(420, 96, 96, 15, .7)}"/><path d="${bl(440, 82, 50, 20, .6)}"/></g>`
+  return wrap(`<g fill="#fdf3e3" opacity=".8"><path d="${bl(1010, 300, 110, 18, .7)}"/><path d="${bl(1035, 282, 60, 24, .6)}"/><path d="${bl(420, 96, 96, 15, .7)}"/><path d="${bl(440, 82, 50, 20, .6)}"/></g>`
     + s('M-20 470C160 380 380 400 560 460C760 380 980 360 1220 450V840H-20Z', h1, [500, 640, 900, 210]) + tree(850, 462, .6) + tree(355, 452, .5)
     + s('M-20 560C240 490 480 550 700 540C900 520 1060 510 1220 550V840H-20Z', h2, [300, 620, 1000, 130]) + tree(95, 600, 1.35) + tree(1105, 600, 1.5)
     + [[60, 690], [190, 740], [330, 670], [520, 730], [700, 680], [880, 740], [1010, 690], [1150, 745]].map(([x, y], i) => [0, 72, 144, 216, 288].map(a => G(`translate(${x} ${y}) rotate(${a})`, dot(0, -8, 5.5, 8, ['#fdf3e3', '#e9a694', '#f3d089'][i % 3]))).join('') + dot(x, y, 4.5, 4.5, '#d99a55')).join('')); };
@@ -108,7 +108,10 @@ const OUT = {};
 for (const k of ['bear', 'bunny', 'monkey', 'lion']) OUT[k] = [k === 'bunny' ? '-10 -100 420 570' : '-10 30 420 440', animal(k), 900];
 for (const [k, f] of Object.entries(FOOD)) if (f.length) { for (const [c, h] of Object.entries(COLOR)) if (k !== 'pepper' || !/blue|purple/.test(c)) OUT[`${k}-${c}`] = ['-4 -4 108 108', wrap(f(h)), 340]; } else OUT[k] = ['-4 -4 108 108', wrap(f(), /^bu/.test(k) ? 'thin' : 'paint'), 340];
 for (const [k, [h, f]] of Object.entries(LAYER)) OUT['layer-' + k] = [`0 0 240 ${h}`, wrap(f(), 'thin'), 720];
-for (const [k, c] of Object.entries(PLACE)) OUT['place-' + k] = ['0 0 1200 800', scene(c), 1800];
+for (const [k, c] of Object.entries(PLACE)) OUT['hills-' + k] = ['0 0 1200 800', scene(c), 1800];
+OUT.sun = ['0 0 200 200', wrap(dot(100, 100, 88, 88, '#fbdf9f') + dot(92, 90, 60, 58, '#fdebbd', 'filter="url(#soft)"')), 480];
+OUT.moon = ['0 0 200 200', wrap('<path d="M128 22A82 82 0 1 0 178 130A66 66 0 0 1 128 22Z" fill="#fbeac0"/>'), 400];
+OUT.stars = ['0 0 1200 800', Array.from({ length: 46 }, (_, i) => dot(f1(i * 377.3 % 1200), f1(20 + i * 151.7 % 400), 1.8 + i % 3, 1.8 + i % 3, '#fdf0cf', `opacity="${.45 + i % 4 * .15}"`)).join(''), 1800];
 OUT.cloth = ['0 0 1200 700', cloth(), 1800];
 OUT.plate = ['0 0 200 200', plate('#fdf6e9', '#e6d2b8'), 480]; OUT['plate-blue'] = ['0 0 200 200', plate('#b9cfd3', '#f4ecdc'), 480]; OUT['plate-gold'] = ['0 0 200 200', plate('#f6d583', '#fdf0cf'), 480];
 OUT.grain = ['0 0 240 240', '<filter id="tile" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .4" numOctaves="2" seed="9" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .36  0 0 0 0 .22  0 0 0 0 .16  0 0 0 .8 -.38"/></filter><rect width="240" height="240" filter="url(#tile)"/>', 480];
@@ -119,10 +122,10 @@ OUT.grain = ['0 0 240 240', '<filter id="tile" x="0" y="0" width="100%" height="
     return p.evaluate(async ([svg, w, h, type, q]) => { const i = new Image(); i.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); await i.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(i, 0, 0, w, h); return c.toDataURL(type, q).split(',')[1]; },
       [`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${box}">${DEFS}${body}</svg>`, w, h, type, q]); };
   let total = 0;
-  for (const [k, [box, body, w]] of Object.entries(OUT)) if (k.startsWith(only)) { const d = Buffer.from(await draw(box, body, w, 'image/webp', /place|cloth/.test(k) ? .72 : .84), 'base64'); total += d.length; fs.writeFileSync(path.join(ROOT, 'art', k + '.webp'), d); }
+  for (const [k, [box, body, w]] of Object.entries(OUT)) if (k.startsWith(only)) { const d = Buffer.from(await draw(box, body, w, 'image/webp', /hills|cloth/.test(k) ? .72 : .84), 'base64'); total += d.length; fs.writeFileSync(path.join(ROOT, 'art', k + '.webp'), d); }
   if (!only || only === 'icon') for (const w of [180, 512]) { // the face is drawn by the same code the games use
     const { animalFace } = new Function(fs.readFileSync(path.join(ROOT, 'js/art.js'), 'utf8') + ';return { animalFace };')();
-    fs.writeFileSync(path.join(ROOT, `icon-${w}.png`), Buffer.from(await draw('0 0 400 400', '<rect width="400" height="400" fill="#efc78c"/>' + G('translate(12 -2) scale(.94)', animal('bear') + animalFace('bear').replace(/<g class="open">[\s\S]*?<\/g>/, '')), w, 'image/png'), 'base64'));
+    fs.writeFileSync(path.join(ROOT, `icon-${w}.png`), Buffer.from(await draw('0 0 400 400', '<rect width="400" height="400" fill="#efc78c"/>' + G('translate(12 -2) scale(.94)', animal('bear') + animalFace('bear').replace(/<g class="open">[\s\S]*?<\/g>/, '').replace(/<path class="closed"[^>]*>/g, '')), w, 'image/png'), 'base64'));
   }
   console.log(Object.keys(OUT).length, 'pictures,', Math.round(total / 1024), 'KB'); await b.close();
 })();

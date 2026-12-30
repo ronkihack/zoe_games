@@ -6,13 +6,13 @@ console.log(JSON.stringify(new Function(words + `
   for (const f of FOODS) { want(f.he); add((f.g === 'f' ? 'זאת ' : 'זה ') + f.he); }
   for (const o of COLORED) for (const c of o.colors) { const he = o.he + ' ' + COLORS[c].he; want(he); add('זה ' + he); }
   for (const f of COUNTED) f.many.slice(1).forEach(want);
-  add(...THANKS);
+  add(THANKS, LAST, ...BYE);
   for (let m = 1; m < 2 ** TOPPINGS.length; m++) {
     const ids = TOPPINGS.filter((_, i) => m >> i & 1).map(t => t.id);
     if (ids.length <= 3) add(BURGER.order(ids));
   }
   for (const t of TOPPINGS) add(t.he + '!', BURGER.extra(t), BURGER.missing(t));
   add(BURGER.bun, BURGER.howTo, BURGER.oops, BURGER.again, BURGER.yes, BURGER.invite);
-  add('שלום, ' + CHILD + '!', 'שלום, ' + CHILD + '! אני רוצה תפוח', 'כל הכבוד, ' + CHILD + '! הבטן שלי מלאה! תודה!');
+  add('שלום, ' + CHILD + '!', 'שלום, ' + CHILD + '! אני רוצה תפוח');
   for (const a of ['הדוב', 'הארנב', 'הקוף']) add(CHILD + ', בואי נאכיל את ' + a + '!');
   return [...all];`)()));

@@ -67,7 +67,7 @@ const Feed = (() => {
         $('tray').append(e);
       });
       bubble();
-      ask();
+      if (r.i === r.rounds - 1) say(LAST, 'אני רוצה ' + r.target.he); else ask();
     });
   }
 
@@ -83,9 +83,9 @@ const Feed = (() => {
     await wait(260); if (c !== cur) return;
     $('animal').classList.remove('gape'); fx.munch(); pose('chew', 750);
     await wait(650); if (c !== cur) return;
-    fx.win(); pose('happy'); bubble(true);
-    Stage.heart(c.i);
-    await say(c.target.he + '!', THANKS[Math.random() * THANKS.length | 0]);
+    bubble(true);
+    Stage.day(c.i + 1, c.rounds);
+    await say(c.target.he + '!', THANKS);
     if (c !== cur) return;
     pose(); c.done();
   }
@@ -97,7 +97,7 @@ const Feed = (() => {
     const my = await Stage.begin(animalId, rounds.length, invite, ask);
     if (!Stage.alive(my)) return;
     for (const [i, r] of rounds.entries()) {
-      await round({ ...r, i }, i, mode === 'numbers' ? 3 : (games < 3 ? 4 : 5) + (i > 2));
+      await round({ ...r, i, rounds: rounds.length }, i, mode === 'numbers' ? 3 : (games < 3 ? 4 : 5) + (i > 2));
       if (!Stage.alive(my)) return;
     }
     store.set('games-' + mode, games + 1);

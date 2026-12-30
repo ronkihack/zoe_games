@@ -7,9 +7,17 @@ svg,img{display:block;width:100%;height:100%}
 img{pointer-events:none;object-fit:contain}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
 button:focus-visible{outline:5px solid #fff;outline-offset:3px}
-#scene,#scene i{position:fixed;inset:0;background:center bottom/cover no-repeat}
-#scene i{opacity:0}
-body:not([data-scene=bunny],[data-scene=monkey],[data-scene=lion]) #scene i:nth-child(1),[data-scene=bunny] #scene i:nth-child(2),[data-scene=monkey] #scene i:nth-child(3),[data-scene=lion] #scene i:nth-child(4){opacity:1}
+#scene,.place,.place i{position:fixed;inset:0;background:center bottom/cover no-repeat}
+.place{visibility:hidden}
+body:not([data-scene=bunny],[data-scene=monkey],[data-scene=lion]) .place:nth-child(1),[data-scene=bunny] .place:nth-child(2),[data-scene=monkey] .place:nth-child(3),[data-scene=lion] .place:nth-child(4){visibility:visible}
+/* --day runs from 0 (daylight) to 1 (sunset); .asleep is the night after the last bite */
+.place i{transition:opacity 3s,transform 3s ease-in-out}
+.place .evening{background:linear-gradient(#8f86ad,#e6a28c 38%,#f8d3a0 65%);opacity:var(--day,0)}
+.place .night{background:url(../art/stars.webp) center bottom/cover no-repeat,linear-gradient(#46507c,#8d84a8 45%,#d3a6a0 70%);opacity:0}
+.place .sun{inset:auto;left:5%;top:12vh;width:min(20vh,22vw);height:min(20vh,22vw);background:url(../art/sun.webp) center/100% no-repeat;transform:translateY(calc(var(--day,0)*42vh))}
+.place .dusk{background:#4d4470;opacity:calc(var(--day,0)*.2)}
+.place .moon{background:url(../art/moon.webp) right 7% top max(8vh,40px)/min(16vh,18vw) no-repeat;opacity:0}
+.asleep .night,.asleep .moon{opacity:1}.asleep .dusk{opacity:.4}.asleep .sun{opacity:0}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column}
 
 #home{padding:clamp(12px,3vmin,32px)}
@@ -31,9 +39,6 @@ h1{margin:0;font-size:clamp(32px,6vmin,52px);line-height:1.05}
 @media(orientation:portrait){#cards{grid-auto-flow:row;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}}
 
 #back{position:absolute;z-index:3;top:14px;right:14px;width:64px;height:64px;padding:14px;border-radius:50%;background:var(--grain),var(--paper);color:var(--soft);box-shadow:0 3px 10px var(--shade)}
-#progress{position:absolute;z-index:2;top:26px;left:20px;display:flex;gap:6px;direction:ltr}
-#progress svg{width:clamp(22px,4.500vmin,38px);height:auto;fill:#fdf6e9cc;transition:transform .4s}
-#progress .on{fill:#cd4b41;transform:scale(1.15)}
 #stage{position:relative;flex:1;min-height:0;padding-top:max(3vh,12px)}
 #animal{position:absolute;inset:max(4vh,16px) 0 -14px;margin:auto;width:min(66vw,72vh);transform-origin:50% 100%}
 .open{opacity:0}.gape .open{opacity:1}.gape .shut{opacity:0}
@@ -43,7 +48,10 @@ h1{margin:0;font-size:clamp(32px,6vmin,52px);line-height:1.05}
 #animal.no svg{animation:no .6s}@keyframes no{20%,60%{transform:translateX(-14px) rotate(-3deg)}40%,80%{transform:translateX(14px) rotate(3deg)}}
 #animal svg{transform-origin:50% 100%}
 #animal.chew svg{animation:chew .24s 3}@keyframes chew{50%{transform:scale(1.03,.96)}}
-#animal.happy svg{animation:hop .55s infinite}@keyframes hop{40%{transform:translateY(-16px) scale(.98,1.03)}}
+.closed{opacity:0}.lids{transition:transform 1.5s}
+.sleepy .lids{transform:scaleY(.62)}.yawn .lids{transform:scaleY(.2)}
+#animal.asleep .lids{opacity:0}#animal.asleep .closed{opacity:1}
+#animal.asleep svg{animation:breathe 4.5s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.008,1.018)}}
 #bubble{position:absolute;top:max(14%,98px);left:calc(50% + min(24vw,27vh));width:min(25vw,25vh);height:min(25vw,25vh);padding:min(4vw,4vh);background:var(--grain),var(--paper);border-radius:50%;box-shadow:0 4px 14px var(--shade);transition:transform .12s,opacity .2s}
 #bubble:active{transform:scale(.9)}#bubble.off{opacity:.45}
 #bubble::before,#bubble::after{content:"";position:absolute;background:var(--paper);border-radius:50%;width:18%;height:18%;left:4%;bottom:-6%}
@@ -87,15 +95,16 @@ h1{margin:0;font-size:clamp(32px,6vmin,52px);line-height:1.05}
 .kitchen .bun::before{background-image:url(../art/plate-blue.webp)}
 @media(orientation:portrait){#tray.kitchen{height:42%;flex-wrap:wrap;align-content:center;gap:12px 2.5vw}.kitchen .food{flex-basis:min(20.5vw,16vh)}}
 #stage.over #animal{bottom:22%}
+/* tucked in under the picnic cloth */
+#stage.over::after{content:"";position:absolute;inset:auto 0 0;height:27%;border-top:8px solid #cbbcc0;border-radius:50%/34px 34px 0 0;background:linear-gradient(#4d447077,#4d447077),#f1d3bd url(../art/cloth.webp) center top/max(100%,1200px) auto;box-shadow:0 -4px 14px #3a305033;animation:tuck 1.6s ease-out}
+@keyframes tuck{from{transform:translateY(100%)}}
+#game:has(#finish:not([hidden])) #back{display:none}
 #finish{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:28px;padding-bottom:5vh}
-#again-art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#again-art i{position:absolute;top:-30px;width:15px;height:22px;border-radius:4px;animation:fall 3s linear infinite}
-@keyframes fall{to{transform:translateY(110vh) rotate(620deg)}}
+#finish{animation:fade 1.2s}@keyframes fade{from{opacity:0}}
 #finish button{position:relative;width:min(24vw,17vh);height:min(24vw,17vh);padding:min(5vw,3.500vh);border-radius:50%;background:var(--grain),var(--paper);color:var(--soft);box-shadow:0 5px 16px var(--shade)}
-#again{color:#6b8246}
 
 #parents{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:#5b403899;font-weight:500;font-size:17px}
 #parents>div{touch-action:pan-y;width:min(440px,100%);max-height:100%;overflow:auto;background:var(--paper);border-radius:24px;padding:24px;display:grid;gap:8px}
 h2{margin:0;font-size:28px}#parents p{margin:0;font-size:14px;overflow-wrap:anywhere}
 .plain{height:48px;border-radius:12px;background:#eedfca;font-weight:600}.plain.listen{background:#5f7a3c;color:#fff}.plain.main{background:var(--soft);color:#fff}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}#again-art{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}

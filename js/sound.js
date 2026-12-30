@@ -92,8 +92,7 @@ function tone(f, at, len, type = 'sine', vol = .16, to = f) {
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
 }
 const fx = {
-  pick: () => tone(420, 0, .12, 'sine', .14, 700),
-  munch: () => [0, .16, .32].forEach(t => tone(190, t, .1, 'triangle', .3, 90)),
-  no: () => tone(300, 0, .28, 'sine', .12, 190),
-  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .35, 'triangle', .16)),
+  pick: () => tone(420, 0, .12, 'sine', .07, 620),
+  munch: () => [0, .16, .32].forEach(t => tone(190, t, .1, 'triangle', .16, 90)),
+  no: () => tone(300, 0, .28, 'sine', .07, 190),
 };

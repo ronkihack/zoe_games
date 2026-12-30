@@ -9,14 +9,13 @@
   ];
   let playing = null;
 
-  // All four places are there from the start, so changing between them never flashes.
-  $('scene').innerHTML = PLACES.map(p => `<i style="background-image:url(art/place-${p}.webp)"></i>`).join('');
-  $('gear').innerHTML = ICON.gear; $('back').innerHTML = $('done').innerHTML = ICON.home; $('again').innerHTML = ICON.again;
+  $('scene').innerHTML = SCENE;
+  $('gear').innerHTML = ICON.gear; $('back').innerHTML = $('done').innerHTML = ICON.home;
   $('cards').innerHTML = GAMES.map(g => `<button class="card ${g.pic}"><span class="pic">${animal(g.pic)}</span><span class="hints">${g.hint}</span><strong>${g.title}</strong></button>`).join('');
 
   function home() { Feed.stop(); Burger.stop(); Stage.stop(); playing = null; document.body.dataset.scene = ''; $('game').hidden = true; $('home').hidden = false; }
   // Fetch the other paintings while she looks at the dashboard.
-  [...new Set([...FOODS, ...COUNTED, ...TOPPINGS].map(f => f.art || f.id)), 'bun', 'cloth', 'plate', 'plate-blue', 'plate-gold',
+  [...new Set([...FOODS, ...COUNTED, ...TOPPINGS].map(f => f.art || f.id)), 'bun', 'cloth', 'moon', 'stars', 'plate', 'plate-blue', 'plate-gold',
     ...Object.keys(LAYER).map(l => 'layer-' + l), ...COLORED.flatMap(o => o.colors.map(c => `${o.id}-${c}`))].forEach(n => { new Image().src = `art/${n}.webp`; });
   // The game opens at once; sound never holds it up.
   [...$('cards').children].forEach((b, i) => onTap(b, () => {
@@ -25,7 +24,6 @@
   }));
   onTap($('back'), home); onTap($('done'), home);
   onTap($('hello'), () => { unlock(); say(`שלום, ${CHILD}!`); });
-  onTap($('again'), () => playing?.play());
 
   // Parent settings
   const status = () => { $('sound').textContent = `Sound: ${soundNote}. Effects: ${ac ? ac.state : 'off'}.`; };

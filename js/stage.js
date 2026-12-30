@@ -1,4 +1,4 @@
-// What all the animal games share: the animal, dragging, the balloon, hearts and the finish screen.
+// What all the animal games share: the animal, dragging, the balloon, the passing day and good night.
 const Stage = (() => {
   const $ = id => document.getElementById(id);
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -13,7 +13,7 @@ const Stage = (() => {
     const r = $('animal').getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * .4), d = Math.hypot(dx, dy) || 1;
     document.querySelectorAll('#animal .pupil').forEach(p => p.style.transform = x == null ? '' : `translate(${dx / d * 7}px,${dy / d * 8}px)`);
   }
-  const pose = (c, ms) => { const a = $('animal'); a.classList.remove('no', 'chew', 'happy'); void a.offsetWidth; if (c) a.classList.add(c); if (ms) setTimeout(() => a.classList.remove(c), ms); };
+  const pose = (c, ms) => { const a = $('animal'); a.classList.remove('no', 'chew'); void a.offsetWidth; if (c) a.classList.add(c); if (ms) setTimeout(() => a.classList.remove(c), ms); };
 
   // Generous target: anywhere on the animal, or anywhere clearly above the blanket.
   function over(ev) {
@@ -63,23 +63,32 @@ const Stage = (() => {
     document.body.dataset.scene = animalId;
     $('finish').hidden = true; $('stage').classList.remove('over');
     $('tray').hidden = false; $('tray').innerHTML = ''; $('tray').className = ''; $('burger').innerHTML = '';
-    $('animal').innerHTML = animal(animalId); $('animal').classList.remove('gape'); pose();
-    $('progress').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8.200A5.200 5.200 0 0 1 12 6A5.200 5.200 0 0 1 22 8.200C22 12 19 15.500 12 21Z"/></svg>'.repeat(rounds);
+    $('animal').innerHTML = animal(animalId); $('animal').className = '';
+    day(0, rounds);
     $('bubble').hidden = true;
-    if (invite) { pose('happy', 1100); await say(invite); }
+    if (invite) await say(invite);
     return my;
   }
-  const heart = i => $('progress').children[i]?.classList.add('on');
-  function finish() {
-    $('tray').hidden = true; $('bubble').hidden = true; $('burger').innerHTML = ''; $('stage').classList.add('over');
-    $('finish').hidden = false; pose('happy'); fx.win();
-    const c = ['#cd4b41', '#f0c548', '#7fa653', '#5b90c4', '#e9b3a4'];
-    $('again-art').innerHTML = Array.from({ length: 44 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${c[i % 5]};animation-delay:${Math.random() * 1.8}s;animation-duration:${2.4 + Math.random() * 2}s"></i>`).join('');
-    say(`כל הכבוד, ${CHILD}! הבטן שלי מלאה! תודה!`);
+  // The day passes with every right answer. That is how she sees the end coming: evening, sleepy eyes, one last request.
+  function day(done, rounds) {
+    const s = $('scene'); s.classList.remove('asleep'); s.dataset.done = done; s.style.setProperty('--day', done / rounds);
+    $('animal').classList.toggle('sleepy', done > 0 && done >= rounds - 2);
   }
-  function stop() { session++; drag = null; hush(); }
+  // No party: a yawn, good night, and the only button leads home.
+  async function finish() {
+    const my = session, a = $('animal').classList;
+    $('tray').hidden = true; $('bubble').hidden = true; $('burger').innerHTML = ''; $('stage').classList.add('over'); pose();
+    $('scene').classList.add('asleep');
+    await say(BYE[0]); if (!alive(my)) return;
+    a.add('gape', 'yawn'); await wait(1500); if (!alive(my)) return;
+    a.remove('gape', 'yawn'); await wait(400); if (!alive(my)) return;
+    await say(BYE[1]); if (!alive(my)) return;
+    a.add('asleep'); await wait(1200); if (!alive(my)) return;
+    $('finish').hidden = false;
+  }
+  function stop() { session++; day(0, 1); drag = null; hush(); }
 
   // The request is repeated only when the balloon is pressed. Quick extra presses don't cut it off.
   onTap($('bubble'), () => { const now = Date.now(); if (now - repeated > 900) { repeated = now; repeat(); } });
-  return { $, wait, shuffle, nextOf, alive, pose, draggable, toMouth, begin, heart, finish, stop };
+  return { $, wait, shuffle, nextOf, alive, pose, draggable, toMouth, begin, day, finish, stop };
 })();

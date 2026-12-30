@@ -38,7 +38,9 @@ const COUNTED = [
   { id: 'cookie', he: 'עוגייה', g: 'f', many: ['', 'עוגייה אחת', 'שתי עוגיות', 'שלוש עוגיות', 'ארבע עוגיות', 'חמש עוגיות', 'שש עוגיות', 'שבע עוגיות', 'שמונה עוגיות', 'תשע עוגיות', 'עשר עוגיות'] },
   { id: 'egg', he: 'ביצה', g: 'f', many: ['', 'ביצה אחת', 'שתי ביצים', 'שלוש ביצים', 'ארבע ביצים', 'חמש ביצים', 'שש ביצים', 'שבע ביצים', 'שמונה ביצים', 'תשע ביצים', 'עשר ביצים'] },
 ];
-const THANKS = [`תודה, ${CHILD}!`, 'יאמי! טעים!', `כל הכבוד, ${CHILD}!`];
+const THANKS = `תודה, ${CHILD}.`; // after every right answer
+const LAST = 'ועכשיו, האחרון.'; // before the last request
+const BYE = [`כל הכבוד, ${CHILD}!`, `הבטן שלי מלאה. לילה טוב, ${CHILD}.`]; // the end: the only cheer, then good night
 
 // Burger game
 const TOPPINGS = [
