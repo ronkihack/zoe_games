@@ -1,6 +1,6 @@
 // "The lion's burger": she hears an order, adds the toppings and closes the burger with the top bun.
 const Burger = (() => {
-  const { $, wait, shuffle, pose, remind, calm } = Stage;
+  const { $, wait, shuffle, pose } = Stage;
   let cur = null;
 
   // How many toppings each burger has, by how often she has played.
@@ -18,7 +18,7 @@ const Burger = (() => {
   const judge = (want, on) => ({ extra: TOPPINGS.filter(t => on.includes(t.id) && !want.includes(t.id)), missing: TOPPINGS.filter(t => want.includes(t.id) && !on.includes(t.id)) });
 
   const request = () => say(BURGER.order(cur.want));
-  function ask() { if (!cur || cur.busy) return; remind(request); request(); }
+  function ask() { if (!cur || cur.busy) return; request(); }
 
   function addLayer(id) {
     const d = document.createElement('div');
@@ -29,7 +29,7 @@ const Burger = (() => {
   const item = id => $('tray').querySelector(`[data-id=${id}]`);
 
   function setTable() {
-    cur.on = []; cur.busy = false;
+    cur.on = []; cur.busy = false; $('bubble').className = '';
     $('burger').className = ''; $('burger').style.transform = ''; $('burger').innerHTML = '';
     addLayer('bottom'); addLayer('patty');
     $('tray').className = 'kitchen'; $('tray').innerHTML = '';
@@ -39,14 +39,14 @@ const Burger = (() => {
       Stage.draggable(e, {
         can: () => cur && !cur.busy && !e.classList.contains('used'),
         drop: () => bun ? close(e) : add(t, e),
-        tap: () => { remind(request); say(bun ? BURGER.bun : t.he + '!'); },
+        tap: () => say(bun ? BURGER.bun : t.he + '!'),
       });
       $('tray').append(e);
     }
   }
   function add(t, e) {
     e.style.transform = ''; e.classList.add('used');
-    cur.on.push(t.id); fx.pick(); remind(request);
+    cur.on.push(t.id); fx.pick();
     say(t.he + '!');
     const d = addLayer(t.id);
     onTap(d, () => { // changed her mind: a tap takes it off again
@@ -57,7 +57,7 @@ const Burger = (() => {
 
   async function close(e) {
     const c = cur, gone = () => c !== cur;
-    c.busy = true; calm(); hush();
+    c.busy = true; $('bubble').classList.add('off'); hush();
     e.style.transform = ''; e.classList.add('used'); fx.pick(); addLayer('top');
     await wait(550); if (gone()) return;
     const { extra, missing } = judge(c.want, c.on);
@@ -93,7 +93,7 @@ const Burger = (() => {
     const my = await Stage.begin('lion', list.length, invite, ask);
     if (!Stage.alive(my)) return;
     if (invite) { await say(BURGER.howTo); if (!Stage.alive(my)) return; }
-    $('bubble').className = ''; $('bubble').innerHTML = ICON.sound;
+    $('bubble').innerHTML = ICON.sound; $('bubble').hidden = false;
     for (const [i, want] of list.entries()) {
       await new Promise(done => { cur = { want, i, shelf, done }; setTable(); ask(); });
       if (!Stage.alive(my)) return;

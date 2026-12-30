@@ -1,6 +1,6 @@
 // "Feed the animal": one engine, three modes (words, colors, numbers).
 const Feed = (() => {
-  const { $, wait, shuffle, nextOf, pose, remind, calm } = Stage;
+  const { $, wait, shuffle, nextOf, pose } = Stage;
   const ORDER = [0, 1, 0, 2, 1, 2]; // three things per game, each asked for twice
 
   const wordItem = f => ({ key: f.id, art: food(f.id), he: f.he, name: `${f.g === 'f' ? 'זאת' : 'זה'} ${f.he}` });
@@ -40,13 +40,14 @@ const Feed = (() => {
 
   // Only the numeral or a sound sign: the food itself appears once she has fed it.
   function bubble(reveal) {
+    $('bubble').hidden = false;
     const { n, target } = cur;
     $('bubble').className = n ? 'count' : '';
     $('bubble').innerHTML = n ? `<b>${n}</b>` : reveal ? target.art : ICON.sound;
   }
 
   const request = () => say('אני רוצה ' + cur.target.he);
-  function ask() { if (!cur || cur.busy) return; remind(request); request(); }
+  function ask() { if (!cur || cur.busy) return; request(); }
 
   function round(r, i, choices) {
     return new Promise(done => {
@@ -61,7 +62,7 @@ const Feed = (() => {
         Stage.draggable(e, {
           gape: true, can: () => cur && !cur.busy,
           drop: () => item.key === cur.target.key ? eat(e) : refuse(e),
-          tap: () => { remind(request); item.n ? countUp(e) : say(item.name); }, // names the food, or counts what is on the plate
+          tap: () => { if (!item.n) say(item.name); }, // names the food; a plate of several stays silent, she counts by herself
         });
         $('tray').append(e);
       });
@@ -70,25 +71,12 @@ const Feed = (() => {
     });
   }
 
-  async function countUp(e) {
-    const all = [...e.querySelectorAll('i')];
-    for (const [k, el] of all.entries()) {
-      remind(request); el.classList.add('counted');
-      const said = say(COUNT[k + 1]), mine = speechId;
-      await said;
-      if (mine !== speechId) break; // she did something else meanwhile
-      if (k === all.length - 1) say(e.item.name);
-    }
-    setTimeout(() => all.forEach(el => el.classList.remove('counted')), 500);
-  }
-
   function refuse(e) {
-    const c = cur;
-    e.style.transform = ''; fx.no(); pose('no', 700); remind(request);
-    say(e.item.name, 'אני רוצה ' + c.target.he);
+    e.style.transform = ''; fx.no(); pose('no', 700);
+    say(e.item.name);
   }
   async function eat(e) {
-    const c = cur; calm();
+    const c = cur;
     c.busy = true;
     Stage.toMouth(e, .12);
     hush();

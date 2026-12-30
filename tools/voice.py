@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'audio/jessica.js'
 JESSICA = 'cgSgspJ2msm6clMCkdW9'
 HEAD = '// The voice "Jessica" (made with ElevenLabs): sentence -> MP3 in base64\nwindow.VOICE = '
-# Words that are misread without vowel signs: batzal, arye
-SPOKEN = {'בצל': 'בָּצָל', 'לאריה': 'לְאַרְיֵה', 'אריה': 'אַרְיֵה'}
+# Words that are misread without vowel signs: batzal, arye, katom, and the feminine sheva, shmone, tesha, eser
+SPOKEN = {'שמונה': 'שְׁמוֹנֶה', 'תשע': 'תֵּשַׁע', 'עשר': 'עֶשֶׂר', 'שבע': 'שֶׁבַע', 'כתום': 'כָּתוֹם', 'בצל': 'בָּצָל', 'לאריה': 'לְאַרְיֵה', 'אריה': 'אַרְיֵה'}
 # Loudness evened out, silence trimmed at both ends
 CLEAN = ('silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,'
          'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,loudnorm=I=-17:TP=-1.5')

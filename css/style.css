@@ -44,9 +44,11 @@ h1{margin:0;font-size:clamp(32px,6vmin,52px);line-height:1.05}
 #animal svg{transform-origin:50% 100%}
 #animal.chew svg{animation:chew .24s 3}@keyframes chew{50%{transform:scale(1.03,.96)}}
 #animal.happy svg{animation:hop .55s infinite}@keyframes hop{40%{transform:translateY(-16px) scale(.98,1.03)}}
-#bubble{position:absolute;top:max(14%,98px);left:calc(50% + min(24vw,27vh));width:min(25vw,25vh);height:min(25vw,25vh);padding:min(4vw,4vh);background:var(--grain),var(--paper);border-radius:50%;box-shadow:0 4px 14px var(--shade);pointer-events:none}
+#bubble{position:absolute;top:max(14%,98px);left:calc(50% + min(24vw,27vh));width:min(25vw,25vh);height:min(25vw,25vh);padding:min(4vw,4vh);background:var(--grain),var(--paper);border-radius:50%;box-shadow:0 4px 14px var(--shade);transition:transform .12s,opacity .2s}
+#bubble:active{transform:scale(.9)}#bubble.off{opacity:.45}
 #bubble::before,#bubble::after{content:"";position:absolute;background:var(--paper);border-radius:50%;width:18%;height:18%;left:4%;bottom:-6%}
 #bubble::after{width:10%;height:10%;left:-7%;bottom:-15%}
+#bubble svg,#bubble img{pointer-events:none}
 #bubble.count{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}
 #bubble b{font-size:min(14vw,14vh);line-height:.95;color:#c9503f}
 #tray{position:relative;z-index:1;height:33%;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.500vw,36px);padding:14px 16px;
@@ -64,8 +66,7 @@ h1{margin:0;font-size:clamp(32px,6vmin,52px);line-height:1.05}
 .plates .art{inset:12%}
 .rows{height:100%;display:flex;flex-direction:column;justify-content:center;gap:3%}
 .rows div{display:flex;direction:ltr;justify-content:center;gap:4%}
-.rows i{width:var(--size);aspect-ratio:1;flex:none;transition:transform .15s}
-.rows .counted{transform:scale(1.25)}
+.rows i{width:var(--size);aspect-ratio:1;flex:none}
 @media(orientation:portrait) and (max-width:600px){#tray.plates{height:52%;flex-wrap:wrap;align-content:center;gap:10px 22px}.plates .food{flex-basis:min(42vw,22vh)}}
 #burger{position:absolute;z-index:1;left:0;right:0;bottom:0;margin:auto;width:min(46vw,25vh);display:flex;flex-direction:column}
 #burger:empty{display:none}

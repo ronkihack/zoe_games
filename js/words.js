@@ -32,8 +32,7 @@ const COLORED = [
   { id: 'pepper', he: 'פלפל', colors: ['yellow', 'red', 'green', 'orange'] },
 ];
 
-// Counted foods are feminine, so "שלוש בננות" matches counting aloud: אחת, שתיים, שלוש.
-const COUNT = ['', 'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר'];
+// Counted foods are all feminine, and so are their numbers: shalosh bananot, shmone ugiyot.
 const COUNTED = [
   { id: 'banana', he: 'בננה', g: 'f', many: ['', 'בננה אחת', 'שתי בננות', 'שלוש בננות', 'ארבע בננות', 'חמש בננות', 'שש בננות', 'שבע בננות', 'שמונה בננות', 'תשע בננות', 'עשר בננות'] },
   { id: 'cookie', he: 'עוגייה', g: 'f', many: ['', 'עוגייה אחת', 'שתי עוגיות', 'שלוש עוגיות', 'ארבע עוגיות', 'חמש עוגיות', 'שש עוגיות', 'שבע עוגיות', 'שמונה עוגיות', 'תשע עוגיות', 'עשר עוגיות'] },

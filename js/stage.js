@@ -1,4 +1,4 @@
-// What all the animal games share: the animal, dragging, reminders, hearts and the finish screen.
+// What all the animal games share: the animal, dragging, the balloon, hearts and the finish screen.
 const Stage = (() => {
   const $ = id => document.getElementById(id);
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -6,7 +6,7 @@ const Stage = (() => {
   // The next n items of a list, continuing where the last game stopped.
   const nextOf = (list, n, key) => { const at = store.get(key, 0) % list.length; store.set(key, (at + n) % list.length); return Array.from({ length: n }, (_, i) => list[(at + i) % list.length]); };
 
-  let session = 0, idle, drag = null, tapped = () => {};
+  let session = 0, drag = null, repeat = () => {}, repeated = 0;
   const alive = my => my === session;
 
   function pupils(x, y) {
@@ -14,14 +14,6 @@ const Stage = (() => {
     document.querySelectorAll('#animal .pupil').forEach(p => p.style.transform = x == null ? '' : `translate(${dx / d * 7}px,${dy / d * 8}px)`);
   }
   const pose = (c, ms) => { const a = $('animal'); a.classList.remove('no', 'chew', 'happy'); void a.offsetWidth; if (c) a.classList.add(c); if (ms) setTimeout(() => a.classList.remove(c), ms); };
-
-  // Quiet child: repeat the request up to three times, then leave her in peace.
-  function remind(speak, step = 0) {
-    clearTimeout(idle);
-    if (step > 2) return;
-    idle = setTimeout(() => { if (drag) return remind(speak, step); speak(); remind(speak, step + 1); }, step ? 10000 : 11000);
-  }
-  const calm = () => clearTimeout(idle);
 
   // Generous target: anywhere on the animal, or anywhere clearly above the blanket.
   function over(ev) {
@@ -65,9 +57,9 @@ const Stage = (() => {
     $('animal').classList.add('gape');
   }
 
-  async function begin(animalId, rounds, invite, onAnimalTap) {
+  async function begin(animalId, rounds, invite, onRepeat) {
     const my = ++session;
-    drag = null; tapped = onAnimalTap; calm();
+    drag = null; repeat = onRepeat;
     document.body.dataset.scene = animalId;
     $('finish').hidden = true; $('stage').classList.remove('over');
     $('tray').hidden = false; $('tray').innerHTML = ''; $('tray').className = ''; $('burger').innerHTML = '';
@@ -75,20 +67,19 @@ const Stage = (() => {
     $('progress').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8.200A5.200 5.200 0 0 1 12 6A5.200 5.200 0 0 1 22 8.200C22 12 19 15.500 12 21Z"/></svg>'.repeat(rounds);
     $('bubble').hidden = true;
     if (invite) { pose('happy', 1100); await say(invite); }
-    if (alive(my)) $('bubble').hidden = false;
     return my;
   }
   const heart = i => $('progress').children[i]?.classList.add('on');
   function finish() {
-    calm();
     $('tray').hidden = true; $('bubble').hidden = true; $('burger').innerHTML = ''; $('stage').classList.add('over');
     $('finish').hidden = false; pose('happy'); fx.win();
     const c = ['#cd4b41', '#f0c548', '#7fa653', '#5b90c4', '#e9b3a4'];
     $('again-art').innerHTML = Array.from({ length: 44 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${c[i % 5]};animation-delay:${Math.random() * 1.8}s;animation-duration:${2.4 + Math.random() * 2}s"></i>`).join('');
     say(`כל הכבוד, ${CHILD}! הבטן שלי מלאה! תודה!`);
   }
-  function stop() { session++; drag = null; calm(); hush(); }
+  function stop() { session++; drag = null; hush(); }
 
-  onTap($('animal'), () => tapped());
-  return { $, wait, shuffle, nextOf, alive, pose, remind, calm, draggable, toMouth, begin, heart, finish, stop };
+  // The request is repeated only when the balloon is pressed. Quick extra presses don't cut it off.
+  onTap($('bubble'), () => { const now = Date.now(); if (now - repeated > 900) { repeated = now; repeat(); } });
+  return { $, wait, shuffle, nextOf, alive, pose, draggable, toMouth, begin, heart, finish, stop };
 })();

@@ -6,7 +6,7 @@ console.log(JSON.stringify(new Function(words + `
   for (const f of FOODS) { want(f.he); add((f.g === 'f' ? 'זאת ' : 'זה ') + f.he); }
   for (const o of COLORED) for (const c of o.colors) { const he = o.he + ' ' + COLORS[c].he; want(he); add('זה ' + he); }
   for (const f of COUNTED) f.many.slice(1).forEach(want);
-  add(...COUNT.slice(1), ...THANKS);
+  add(...THANKS);
   for (let m = 1; m < 2 ** TOPPINGS.length; m++) {
     const ids = TOPPINGS.filter((_, i) => m >> i & 1).map(t => t.id);
     if (ids.length <= 3) add(BURGER.order(ids));
