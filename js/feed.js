@@ -17,7 +17,7 @@ const Feed = (() => {
       const picks = nextOf(FOODS, 3, 'food-at');
       return ORDER.map(p => ({ target: wordItem(picks[p]), others: shuffle(FOODS.filter(f => f !== picks[p])).map(wordItem) }));
     },
-    // Three foods, each in its own colour. Both words matter: the same food waits in other colours, and other foods in the same colour.
+    // Three foods, each in its own colour. Both words matter: there are two of the right food and two of the right colour, the rest is a random mix of the other foods.
     colors() {
       const used = [], picks = nextOf(COLORED, 3, 'colored-at').map(o => {
         const [c] = nextOf(o.colors, o.colors.length, 'color-at-' + o.id).filter(c => !used.includes(c));
@@ -28,8 +28,13 @@ const Feed = (() => {
       const all = COLORED.flatMap(o => o.colors.map(c => [o, c]));
       return ORDER.map(p => {
         const [o, c] = picks[p], some = f => shuffle(all.filter(f));
-        const food = some(x => x[0] === o && x[1] !== c), color = some(x => x[0] !== o && x[1] === c), neither = some(x => x[0] !== o && x[1] !== c);
-        return { target: colorItem(o, c), others: [food[0], color[0], food[1], color[1], ...neither].map(x => colorItem(...x)) };
+        const [food] = some(x => x[0] === o && x[1] !== c), [color] = some(x => x[0] !== o && x[1] === c), rest = some(x => x[0] !== o && x[1] !== c);
+        const others = [food, color];
+        while (others.length < 5) { // always from the food there is least of, so that one kind doesn't fill the table
+          const count = x => others.filter(y => y[0] === x[0]).length;
+          others.push(rest.sort((a, b) => count(a) - count(b)).shift());
+        }
+        return { target: colorItem(o, c), others: others.map(x => colorItem(...x)) };
       });
     },
     // Four plates with different amounts, five in the second half; she looks for the one that was asked for.
