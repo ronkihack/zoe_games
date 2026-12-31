@@ -61,7 +61,9 @@ const Burger = (() => {
     e.style.transform = ''; e.classList.add('used'); fx.pick(); addLayer('top');
     await wait(550); if (gone()) return;
     const { extra, missing } = judge(c.want, c.on);
-    if (!extra.length && !missing.length) return serve(c);
+    const wrong = extra.length || missing.length, ids = a => a.map(t => t.id);
+    Stats.answer(c.i, c.want, wrong ? { extra: ids(extra), missing: ids(missing) } : null);
+    if (!wrong) return serve(c);
     fx.no(); pose('no', 700);
     await say(BURGER.oops); if (gone()) return;
     // One thing at a time, shaking whatever is being talked about.

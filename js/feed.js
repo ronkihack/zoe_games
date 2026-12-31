@@ -73,11 +73,13 @@ const Feed = (() => {
 
   function refuse(e) {
     e.style.transform = ''; fx.no(); pose('no', 700);
+    Stats.answer(cur.i, cur.target.key, e.item.key);
     say(e.item.name);
   }
   async function eat(e) {
     const c = cur;
     c.busy = true;
+    Stats.answer(c.i, c.target.key);
     Stage.toMouth(e, .12);
     hush();
     await wait(260); if (c !== cur) return;

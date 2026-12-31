@@ -24,6 +24,7 @@ python3 -m http.server
 - `js/art.js`: puts the pictures on the page and draws what moves, the eyes and mouths
 - `js/sound.js`: the voice and the sound effects
 - `js/stage.js`: what the animal games share (dragging, the balloon that repeats the request, the sunset that shows how far the game is, good night)
+- `js/stats.js`: playtime and mistakes for the parent panel, kept only on the device
 - `js/feed.js`, `js/burger.js`: the games
 - `js/app.js`: the dashboard and the parent settings
 - `audio/jessica.js`: the recorded sentences

@@ -77,6 +77,7 @@ const Stage = (() => {
   // No party: a yawn, good night, and the only button leads home.
   async function finish() {
     const my = session, a = $('animal').classList;
+    Stats.finish();
     $('tray').hidden = true; $('bubble').hidden = true; $('burger').innerHTML = ''; $('stage').classList.add('over'); pose();
     $('scene').classList.add('asleep');
     await say(BYE[0]); if (!alive(my)) return;
