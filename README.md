@@ -5,7 +5,7 @@ Hebrew learning games for a toddler, made for iPad and iPhone. Everything is spo
 | Game | Practises |
 |---|---|
 | Feed the bear | Food words |
-| Feed the bunny | Colours |
+| Feed the bunny | Colours together with foods: the red pepper, not the red juice |
 | Feed the monkey | Counting to 10: pick the plate with the right amount |
 | The lion's burger | Listening: build the burger that was ordered |
 

@@ -75,7 +75,7 @@ h1{margin:0;font-size:clamp(32px,6vmin,52px);line-height:1.05}
 .rows{height:100%;display:flex;flex-direction:column;justify-content:center;gap:3%}
 .rows div{display:flex;direction:ltr;justify-content:center;gap:4%}
 .rows i{width:var(--size);aspect-ratio:1;flex:none}
-@media(orientation:portrait) and (max-width:600px){#tray.plates{height:52%;flex-wrap:wrap;align-content:center;gap:10px 22px}.plates .food{flex-basis:min(42vw,22vh)}}
+@media(orientation:portrait){#tray.plates{height:52%;display:grid;grid-template-columns:repeat(var(--cols),min(84vw/var(--cols),21vh));justify-content:center;align-content:center;gap:12px 3vw}}
 #burger{position:absolute;z-index:1;left:0;right:0;bottom:0;margin:auto;width:min(46vw,25vh);display:flex;flex-direction:column}
 #burger:empty{display:none}
 #burger.eaten{transition:transform .45s ease-in,opacity .1s .4s}

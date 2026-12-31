@@ -33,7 +33,9 @@ const Stats = (() => {
     const all = sum(games, g => g.r.length), wrong = sum(games, g => g.r.filter(r => r[1].length).length);
     return { all, wrong, pct: all ? Math.round(wrong / all * 100) : null };
   }
-  const he = (g, k) => g === 'numbers' ? String(k) : g === 'colors' ? COLORS[k].he : (g === 'burger' ? TOPPINGS : FOODS).find(x => x.id === k).he;
+  // Colours: 'pepper-red', or only 'red' in games from before the foods were mixed.
+  const colored = k => { const [c, id] = k.split('-').reverse(), o = COLORED.find(x => x.id === id); return (o ? o.he + ' ' : '') + COLORS[c].he; };
+  const he = (g, k) => g === 'numbers' ? String(k) : g === 'colors' ? colored(k) : (g === 'burger' ? TOPPINGS : FOODS).find(x => x.id === k).he;
 
   function summary(now = Date.now()) {
     const since = t => log.filter(g => g.at >= t), midnight = new Date(now).setHours(0, 0, 0, 0), secs = a => sum(a, g => g.s);
