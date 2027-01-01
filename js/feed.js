@@ -109,7 +109,8 @@ const Feed = (() => {
     await say(c.target.he + '!', THANKS);
     if (c !== cur) return;
     pose();
-    await wait(CALM); if (c !== cur) return;
+    if (c.i < c.rounds - 1) await wait(CALM); // after the last one, good night follows at once
+    if (c !== cur) return;
     c.done();
   }
 
