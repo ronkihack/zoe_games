@@ -87,7 +87,8 @@ h1{margin:0;font-size:clamp(32px,6vmin,52px);line-height:1.05}
 .layer.wrong,.food.missed{animation:wrong .5s infinite}
 @keyframes wrong{25%{transform:translateX(-10px) rotate(-3deg)}75%{transform:translateX(10px) rotate(3deg)}}
 .food.missed::before{background-image:url(../art/plate-gold.webp)}
-#burger.tumble .layer{transition:transform .5s ease-in,opacity .5s;transform:translate(60vw,20vh) rotate(80deg);opacity:0}
+#burger .lift{transition:transform .4s,opacity .4s;transform:translateY(-60px);opacity:0}
+#burger .tumble{transition:transform .5s ease-in,opacity .5s;transform:translate(60vw,20vh) rotate(80deg);opacity:0}
 @media(orientation:portrait){#tray.choices{height:42%;display:grid;grid-template-columns:repeat(var(--cols),min(76vw/var(--cols),16vh));justify-content:center;align-content:center;gap:14px 5vw}}
 #tray.kitchen{gap:clamp(6px,1.4vw,20px)}
 .kitchen .food{flex:0 1 min(20vh,12.5vw)}
@@ -113,6 +114,7 @@ h3{margin:12px 0 0;font-size:18px;line-height:1.3}
 #stats table{border-collapse:collapse;width:100%;font-size:15px}#stats th,#stats td{padding:6px 4px;text-align:right;font-weight:500;border-bottom:1px solid #e6d6bd}#stats tr>:first-child{text-align:left;padding-left:0}#stats thead th{font-size:13px;line-height:1.2;vertical-align:bottom}
 .weeks{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;font-size:15px}.weeks i{height:12px;border-left:1px solid #b79f8c}.weeks b{display:block;height:100%;border-radius:0 4px 4px 0;background:#b5623f}.weeks small{font-size:13px}
 #stats ul{list-style:none;margin:0;padding:0;font-size:15px}#stats li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #e6d6bd}
+@media(max-width:480px){#parents>div{padding:20px 16px}#stats table{font-size:14px}#stats thead th{font-size:11.5px}#stats th,#stats td{padding:6px 2px}.tiles dd{font-size:18px}.tiles div{padding:8px 10px}.tiles dt{font-size:13px}}
 #data{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 #close{position:sticky;bottom:0;box-shadow:0 0 0 8px var(--paper),0 20px 0 8px var(--paper)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}

@@ -3,11 +3,11 @@ const Burger = (() => {
   const { $, wait, shuffle, pose } = Stage;
   let cur = null;
 
-  // How many toppings each burger has, by how often she has played.
-  const plan = games => games < 3 ? [2, 2, 3, 3] : [2, 3, 3, 3];
-  function orders(games) {
+  // How many toppings each burger has, by level.
+  const PLAN = [[2, 2, 2, 2], [2, 2, 3, 3], [2, 3, 3, 3], [3, 3, 3, 3]];
+  function orders(level) {
     let last = '';
-    return plan(games).map(n => {
+    return PLAN[level].map(n => {
       let ids;
       do ids = shuffle(TOPPINGS).slice(0, n).map(t => t.id); while (BURGER.order(ids) === last);
       last = BURGER.order(ids);
@@ -22,7 +22,7 @@ const Burger = (() => {
 
   function addLayer(id) {
     const d = document.createElement('div');
-    d.className = 'layer'; d.dataset.id = id; d.innerHTML = layer(id); d.style.zIndex = $('burger').children.length;
+    d.className = 'layer'; d.dataset.id = id; d.innerHTML = layer(id); d.style.zIndex = +($('burger').firstElementChild?.style.zIndex || 0) + 1;
     $('burger').prepend(d);
     return d;
   }
@@ -51,8 +51,13 @@ const Burger = (() => {
     const d = addLayer(t.id);
     onTap(d, () => { // changed her mind: a tap takes it off again
       if (!cur || cur.busy || !d.isConnected) return;
-      d.remove(); e.classList.remove('used'); cur.on = cur.on.filter(x => x !== t.id); fx.pick();
+      takeOff(d); fx.pick();
     });
+  }
+  // Off the burger and back on the table.
+  function takeOff(d) {
+    const id = d.dataset.id;
+    d.remove(); item(id === 'top' ? 'bun' : id).classList.remove('used'); cur.on = cur.on.filter(x => x !== id);
   }
 
   async function close(e) {
@@ -72,10 +77,13 @@ const Burger = (() => {
         const x = find(t); x.classList.add(cls);
         await say(words(t)); if (gone()) return;
         x.classList.remove(cls);
+        if (list === extra) { x.classList.add('tumble'); await wait(450); if (gone()) return; takeOff(x); }
       }
-    $('burger').classList.add('tumble');
+    // The right toppings stay. The bun comes off, and she fixes the rest.
+    const top = $('burger').firstElementChild;
+    top.classList.add('lift');
     await say(BURGER.again); if (gone()) return;
-    setTable(); ask();
+    takeOff(top); c.busy = false; $('bubble').classList.remove('off');
   }
   async function serve(c) {
     $('animal').classList.add('gape');
@@ -90,7 +98,7 @@ const Burger = (() => {
   }
 
   async function start(invite) {
-    const games = store.get('games-burger', 0), list = orders(games), shelf = shuffle(TOPPINGS);
+    const list = orders(Stats.level('burger')), shelf = shuffle(TOPPINGS);
     cur = null;
     const my = await Stage.begin('lion', list.length, invite, ask);
     if (!Stage.alive(my)) return;
@@ -100,7 +108,6 @@ const Burger = (() => {
       await new Promise(done => { cur = { want, i, rounds: list.length, shelf, done }; setTable(); if (i === list.length - 1) say(LAST, BURGER.order(want)); else ask(); });
       if (!Stage.alive(my)) return;
     }
-    store.set('games-burger', games + 1);
     cur = null;
     Stage.finish();
   }

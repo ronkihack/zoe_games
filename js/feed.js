@@ -37,10 +37,10 @@ const Feed = (() => {
         return { target: colorItem(o, c), others: others.map(x => colorItem(...x)) };
       });
     },
-    // Four plates with different amounts, five in the second half; she looks for the one that was asked for.
+    // Four or five plates with different amounts; she looks for the one that was asked for.
     numbers() {
       const pick = (from, to) => shuffle(Array.from({ length: to - from + 1 }, (_, i) => from + i)).slice(0, 2);
-      const gap = store.get('games-numbers', 0) < 4 ? 2 : 1; // at first the amounts are easy to tell apart
+      const gap = Stats.level('numbers') < 2 ? 2 : 1; // on the easy levels the amounts are easy to tell apart
       const foods = nextOf(COUNTED, 6, 'counted-at');
       return [...pick(1, 3), ...pick(4, 6), ...pick(7, 10)].map((n, i) => {
         // The other amounts: at least "gap" apart from n and from each other.
@@ -111,17 +111,17 @@ const Feed = (() => {
     pose(); c.done();
   }
 
-  // Four or five things to choose from in the first games, five or six later. Always four or five plates.
+  // How many things to choose from, by level: in the first and in the second half of a game.
+  const CHOICES = { words: [[4, 4], [4, 5], [5, 6], [6, 6]], colors: [[4, 4], [4, 5], [5, 6], [6, 6]], numbers: [[4, 4], [4, 5], [4, 5], [5, 5]] };
   async function start(mode, animalId, invite) {
-    const games = store.get('games-' + mode, 0), rounds = MODES[mode]();
+    const choices = CHOICES[mode][Stats.level(mode)], rounds = MODES[mode]();
     cur = null;
     const my = await Stage.begin(animalId, rounds.length, invite, ask);
     if (!Stage.alive(my)) return;
     for (const [i, r] of rounds.entries()) {
-      await round({ ...r, i, rounds: rounds.length }, i, (mode === 'numbers' || games < 3 ? 4 : 5) + (i > 2));
+      await round({ ...r, i, rounds: rounds.length }, i, choices[+(i > 2)]);
       if (!Stage.alive(my)) return;
     }
-    store.set('games-' + mode, games + 1);
     cur = null;
     Stage.finish();
   }
