@@ -1,6 +1,7 @@
 // What all the animal games share: the animal, dragging, the balloon, the passing day and good night.
 const Stage = (() => {
   const $ = id => document.getElementById(id);
+  const CALM = 1500; // a quiet moment after each thank-you, before the next request
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // The next n items of a list, continuing where the last game stopped.
@@ -91,5 +92,5 @@ const Stage = (() => {
 
   // The request is repeated only when the balloon is pressed. Quick extra presses don't cut it off.
   onTap($('bubble'), () => { const now = Date.now(); if (now - repeated > 900) { repeated = now; repeat(); } });
-  return { $, wait, shuffle, nextOf, alive, pose, draggable, toMouth, begin, day, finish, stop };
+  return { $, wait, CALM, shuffle, nextOf, alive, pose, draggable, toMouth, begin, day, finish, stop };
 })();

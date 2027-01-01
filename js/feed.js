@@ -1,6 +1,6 @@
 // "Feed the animal": one engine, three modes (words, colors, numbers).
 const Feed = (() => {
-  const { $, wait, shuffle, nextOf, pose } = Stage;
+  const { $, wait, CALM, shuffle, nextOf, pose } = Stage;
   const ORDER = [0, 1, 0, 2, 1, 2]; // three things per game, each asked for twice
 
   const wordItem = f => ({ key: f.id, art: food(f.id), he: f.he, name: `${f.g === 'f' ? 'זאת' : 'זה'} ${f.he}` });
@@ -108,7 +108,9 @@ const Feed = (() => {
     Stage.day(c.i + 1, c.rounds);
     await say(c.target.he + '!', THANKS);
     if (c !== cur) return;
-    pose(); c.done();
+    pose();
+    await wait(CALM); if (c !== cur) return;
+    c.done();
   }
 
   // How many things to choose from, by level: in the first and in the second half of a game.

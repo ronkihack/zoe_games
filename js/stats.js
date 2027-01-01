@@ -26,12 +26,13 @@ const Stats = (() => {
   document.addEventListener('pointerdown', () => { touched = Date.now(); }, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
+  const LEVELS_FROM = Date.UTC(2027, 0, 1, 15); // levels were added then; earlier games only set where she starts
   // How hard the next game is, 0 to 3. It follows her mistakes: two good games in a row make it harder, one hard game makes it easier.
   // Good: finished, with at most a quarter wrong on the first try. Hard: at least half wrong, also when she left early.
   function level(g) {
-    let at = store.get('games-' + g, 0) >= 3 ? 2 : 1, good = 0; // 'games-…' was counted before levels existed: she keeps the level she had
+    let at = store.get('games-' + g, 0) >= 3 ? 2 : 1, good = 0; // 'games-…' was counted before levels existed
     for (const x of log) {
-      if (x.g !== g || x.r.length < 3) continue;
+      if (x.g !== g || x.at < LEVELS_FROM || x.r.length < 3) continue;
       const wrong = x.r.filter(r => r[1].length).length / x.r.length;
       if (wrong >= .5) { at = Math.max(0, at - 1); good = 0; }
       else if (!x.f || wrong > .25) good = 0;

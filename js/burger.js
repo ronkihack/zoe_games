@@ -1,6 +1,6 @@
 // "The lion's burger": she hears an order, adds the toppings and closes the burger with the top bun.
 const Burger = (() => {
-  const { $, wait, shuffle, pose } = Stage;
+  const { $, wait, CALM, shuffle, pose } = Stage;
   let cur = null;
 
   // How many toppings each burger has, by level.
@@ -94,7 +94,9 @@ const Burger = (() => {
     Stage.day(c.i + 1, c.rounds);
     await say(BURGER.yes, THANKS);
     if (c !== cur) return;
-    pose(); c.done();
+    pose();
+    await wait(CALM); if (c !== cur) return;
+    c.done();
   }
 
   async function start(invite) {
