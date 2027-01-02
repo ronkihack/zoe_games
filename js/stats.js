@@ -56,7 +56,8 @@ const Stats = (() => {
     const since = t => log.filter(g => g.at >= t), midnight = new Date(now).setHours(0, 0, 0, 0), secs = a => sum(a, g => g.s);
     const games = Object.keys(NAMES).map(g => {
       const a = log.filter(x => x.g === g), full = a.filter(x => x.f);
-      return { name: NAMES[g], level: level(g) + 1, played: a.length, finished: full.length, average: full.length ? secs(full) / full.length : null, ...mistakes(a) };
+      return { name: NAMES[g], level: g === 'burger' ? '–' : level(g) + 1, // every burger order is equally hard
+        played: a.length, finished: full.length, average: full.length ? secs(full) / full.length : null, ...mistakes(a) };
     });
     const weeks = Array.from({ length: 6 }, (_, w) => ({ name: ['Last 7 days', 'Week before'][w] || `${w} weeks ago`, ...mistakes(log.filter(g => g.at > now - (w + 1) * 7 * DAY && g.at <= now - w * 7 * DAY)) })).filter(w => w.all);
     const mixed = {}, note = (g, text) => { const k = g + text; (mixed[k] ??= { game: NAMES[g], text, n: 0 }).n++; };
@@ -83,7 +84,7 @@ const Stats = (() => {
   function text() {
     const s = summary(), plain = t => t.replace(/<\/?bdi>/g, '');
     return [`Playtime: today ${time(s.today)}, last 7 days ${time(s.week)}, total ${time(s.total)}`,
-      ...s.games.map(g => `${g.name}: level ${g.level}, played ${g.played}, finished ${g.finished}, average ${g.average == null ? '–' : time(g.average)}, mistakes ${pct(g)} (${g.wrong} of ${g.all})`),
+      ...s.games.map(g => `${g.name}: ${g.level === '–' ? '' : `level ${g.level}, `}played ${g.played}, finished ${g.finished}, average ${g.average == null ? '–' : time(g.average)}, mistakes ${pct(g)} (${g.wrong} of ${g.all})`),
       ...s.weeks.map(w => `${w.name}: mistakes ${w.pct}% (${w.wrong} of ${w.all})`),
       ...s.mixed.map(m => `${m.game}: ${plain(m.text)}, ${m.n}×`), '', 'All data: ' + JSON.stringify(log)].join('\n');
   }

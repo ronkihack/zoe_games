@@ -3,13 +3,12 @@ const Burger = (() => {
   const { $, wait, CALM, shuffle, pose } = Stage;
   let cur = null;
 
-  // How many toppings each burger has, by level.
-  const PLAN = [[2, 2, 2, 2], [2, 2, 3, 3], [2, 3, 3, 3], [3, 3, 3, 3]];
-  function orders(level) {
+  const ORDERS = 4, EACH = 2; // burgers per game, toppings on each: the same for everyone, so this game has no levels
+  function orders() {
     let last = '';
-    return PLAN[level].map(n => {
+    return Array.from({ length: ORDERS }, () => {
       let ids;
-      do ids = shuffle(TOPPINGS).slice(0, n).map(t => t.id); while (BURGER.order(ids) === last);
+      do ids = shuffle(TOPPINGS).slice(0, EACH).map(t => t.id); while (BURGER.order(ids) === last);
       last = BURGER.order(ids);
       return ids;
     });
@@ -101,7 +100,7 @@ const Burger = (() => {
   }
 
   async function start(invite) {
-    const list = orders(Stats.level('burger')), shelf = shuffle(TOPPINGS);
+    const list = orders(), shelf = shuffle(TOPPINGS);
     cur = null;
     const my = await Stage.begin('lion', list.length, invite, ask);
     if (!Stage.alive(my)) return;
